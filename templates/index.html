@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium real-time AI Chatbot interface powered by Groq and Llama 3.3.">
+    <title>Groq AI Chatbot</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Highlight.js for Code Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Highlight.js languages -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+
+    <!-- Marked for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                    </div>
+                    <span class="logo-text">Groq<span>Stream</span></span>
+                </div>
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>New Chat</span>
+                </button>
+            </div>
+            
+            <div class="sidebar-section">
+                <label class="section-label">AI Engine</label>
+                <div class="select-wrapper">
+                    <select id="model-select" class="model-select">
+                        <option value="llama-3.3-70b-versatile" selected>Llama 3.3 70B (Versatile)</option>
+                        <option value="llama3-8b-8192">Llama 3 8B (Fast)</option>
+                        <option value="mixtral-8x7b-32768">Mixtral 8x7B (MoE)</option>
+                        <option value="gemma2-9b-it">Gemma 2 9B</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-icon"></i>
+                </div>
+            </div>
+
+            <div class="sidebar-scroll">
+                <label class="section-label">Recent Conversations</label>
+                <div class="history-list" id="history-list">
+                    <!-- Conversations loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">U</div>
+                    <div class="user-details">
+                        <div class="user-name">Local User</div>
+                        <div class="user-status">
+                            <span class="status-dot online"></span>
+                            <span>Connected to Groq</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Toggle Sidebar Button (Mobile) -->
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- Main Chat Area -->
+        <main class="chat-container">
+            <!-- Top Navigation Bar -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <div class="active-chat-info">
+                        <h2 class="active-chat-title" id="active-chat-title">New Conversation</h2>
+                        <div class="active-chat-meta">
+                            <span id="active-model-badge" class="model-badge">Llama 3.3 70B</span>
+                            <span class="latency-indicator" id="latency-indicator">
+                                <i class="fa-solid fa-gauge-high"></i> Ultrafast
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="header-action-btn" id="clear-chat-btn" title="Clear current chat">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Stream Area -->
+            <div class="chat-messages" id="chat-messages">
+                <!-- Welcome Screen (Shown when message list is empty) -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-icon animate-pulse">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h1>What can I help with today?</h1>
+                    <p class="welcome-subtitle">Ask questions, write code, analyze data, or just chat with an advanced LLM running on Groq's high-speed LPU.</p>
+                    
+                    <div class="quick-prompts-grid">
+                        <div class="quick-prompt-card" data-prompt="Explain quantum computing in simple terms for a 10 year old.">
+                            <div class="card-icon"><i class="fa-solid fa-atom"></i></div>
+                            <h3>Explain Quantum Physics</h3>
+                            <p>Translate complex physics concepts simply.</p>
+                        </div>
+                        <div class="quick-prompt-card" data-prompt="Write a Python script that scrapes headlines from a website and saves them to a CSV.">
+                            <div class="card-icon"><i class="fa-solid fa-code"></i></div>
+                            <h3>Python Web Scraper</h3>
+                            <p>Generate clean, commented Python code.</p>
+                        </div>
+                        <div class="quick-prompt-card" data-prompt="Draft a polite email to a client requesting feedback on a recently delivered project dashboard.">
+                            <div class="card-icon"><i class="fa-regular fa-envelope"></i></div>
+                            <h3>Draft Client Email</h3>
+                            <p>Professional writing and editing helper.</p>
+                        </div>
+                        <div class="quick-prompt-card" data-prompt="Help me brainstorm 5 unique app ideas combining artificial intelligence and cooking.">
+                            <div class="card-icon"><i class="fa-regular fa-lightbulb"></i></div>
+                            <h3>Brainstorm Ideas</h3>
+                            <p>Generate creative concepts and hooks.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input area dock -->
+            <footer class="chat-input-area">
+                <form id="chat-form" class="chat-form">
+                    <div class="input-container-glass">
+                        <textarea 
+                            id="user-input" 
+                            rows="1" 
+                            placeholder="Type a message..." 
+                            required
+                            autocomplete="off"
+                        ></textarea>
+                        
+                        <div class="input-actions">
+                            <button type="submit" class="send-btn" id="send-btn" disabled>
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-info-text">
+                        GroqStream streams answers instantly. Model accuracy may vary.
+                    </div>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
